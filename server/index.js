@@ -1,26 +1,32 @@
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
 const app = express();
 
-
-app.use(cors({
-  origin: "http://localhost:5173"
-}));
+// ✅ Allow all origins for now (we'll restrict later)
+app.use(cors());
 app.use(express.json());
 
-mongoose.connect("mongodb+srv://priyanshigahlawat9_db_user:NmKpt52nDvC73ev0@cluster0.ewjyoew.mongodb.net/erp?appName=Cluster0")
+// ✅ Use environment variable for DB
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected ✅"))
   .catch(err => console.log(err));
 
+// Test route
 app.get("/", (req, res) => {
   res.send("ERP Backend Running 🚀");
 });
 
+// Routes
 const orderRoutes = require("./routes/orderRoutes");
 app.use("/api/orders", orderRoutes);
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+// ✅ Dynamic PORT (VERY IMPORTANT)
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
